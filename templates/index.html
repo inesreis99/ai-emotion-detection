@@ -1,32 +1,26 @@
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-    <script src="./static/mywebscript.js"></script>
-    <style>
-        .center-heading {
-            text-align: center;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BrandPulse AI — Customer Feedback Intelligence</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='mywebscript.js') }}"></script>
 </head>
 <body>
-    <div class="card">
-        <div class="card-body">
-            <h1 class="center-heading">NLP - Emotion Detection</h1> 
-            <div style="padding: 25px 25px 25px 25px;">
-            <h2 class="mb-3">
-                <label class="form-label">Please enter the text to be analyzed</label>
-                <input type="textarea" class="form-control" id="textToAnalyze">
-            </h2>
-
-            <div style="padding: 25px 25px 25px 25px;">
-                <button onclick="RunSentimentAnalysis()" class="btn btn-secondary">Run Sentiment Analysis</button>
-            </div>
-            <div style="padding: 25px 25px 25px 25px;"></div>
-            <h2 class="mb-3">
-                <label class="form-label">Result of Emotion Detection</label>
-            </h2>
-
-            <div id="system_response" style="padding: 25px 25px 25px 25px;"></div>
-        </div>
+  <header class="topbar"><div class="shell nav"><div class="brand"><span class="mark" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 28 28" fill="none"><path d="M2 14h5l4-8 5 16 4-8h6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>BrandPulse<span class="brand-ai">AI</span></div><div class="local"><span></span> Local AI inference</div></div></header>
+  <main class="shell">
+    <section class="intro"><div class="eyebrow">CUSTOMER INTELLIGENCE / 01</div><h1>Understand the emotion<br>behind the <em>feedback.</em></h1><p>Explore emotional signals in customer reviews, campaign responses and brand conversations using natural language processing.</p></section>
+    <div class="workspace">
+      <section class="panel input-panel"><div class="section-top"><span class="step">01</span><span class="kicker">INPUT</span></div><h2>Customer feedback</h2><p class="muted">Enter a review or try one of the examples below.</p>
+        <form id="form"><label for="feedback">Feedback text <span>English</span></label><textarea id="feedback" maxlength="1000" placeholder="What are your customers saying about your brand?" rows="6"></textarea><div class="countline"><span>One comment at a time</span><span id="count">0 / 1,000</span></div><button type="submit" id="analyze" class="primary">Analyze feedback <span aria-hidden="true">↗</span></button><button type="button" class="clear" id="clear">Clear</button></form>
+        <div class="samples"><div class="kicker">TRY AN EXAMPLE</div><div class="sample-list"><button data-example="I absolutely love the new packaging. The quality exceeded my expectations.">Product praise</button><button data-example="I am furious about the misleading advertising. This is not what was promised.">Campaign complaint</button><button data-example="I am worried about how this brand handles my personal data.">Trust concern</button><button data-example="I am so sad that my favorite product has been discontinued.">Product loss</button></div></div><p class="privacy">Your feedback is processed by the local model, not sent to an external inference API.</p>
+      </section>
+      <section class="panel results-panel"><div class="section-top"><span class="step">02</span><span class="kicker">ANALYSIS</span></div><h2>Emotion breakdown</h2><p class="muted">Seven model scores for the submitted text.</p><div id="status" role="status" aria-live="polite" class="empty">Submit feedback to see the dominant emotion and score breakdown.</div>
+        <div id="result" hidden><div class="dominant"><div><div class="kicker">DOMINANT EMOTION</div><div id="emotion" class="emotion"></div></div><div class="score"><strong id="score"></strong><span>Model score</span></div></div><div id="bars" class="bars"></div><div class="insight"><span class="kicker">SUGGESTED MARKETING ACTION</span><p id="insight"></p></div></div>
+      </section>
     </div>
+    <footer><span>DistilRoBERTa · Hugging Face Transformers · PyTorch · Flask</span><span>Model scores are estimates, not verified customer feelings.</span></footer>
+  </main>
 </body>
+</html>

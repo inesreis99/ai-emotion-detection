@@ -1,32 +1,35 @@
-# AI Emotion Detection
+# BrandPulse AI | Customer Feedback Intelligence
 
-A Python web application that analyzes written text using natural language processing (NLP). It returns scores for anger, disgust, fear, joy and sadness, and identifies the dominant emotion.
+An English-language text emotion analysis application for exploring customer reviews, brand conversations and campaign feedback. Built with Flask and a locally running pretrained transformer.
 
 ## Features
 
-- Text-based emotion classification with five emotion scores.
-- REST API integration with an external Watson NLP model.
-- Flask web interface with HTML and JavaScript.
-- HTTP 400 error handling and invalid-input feedback.
-- Five automated tests covering the supported emotions.
-
-## Technology stack
-
-Python · Flask · Requests · Watson NLP · HTML · JavaScript · unittest · Pylint
+- Seven emotion scores: anger, disgust, fear, joy, neutral, sadness and surprise.
+- Interactive dashboard with dominant emotion and score bars.
+- Example marketing feedback, input validation and loading/error states.
+- Rule-based suggestions for follow-up marketing actions.
+- Local inference, without a paid inference API. Initial model download requires internet access.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    A[Web interface] --> B[Flask backend]
-    B --> C[EmotionDetection package]
-    C --> D[Watson NLP API]
-    D --> C
-    C --> B
-    B --> A
+    A[Customer feedback] --> B[HTML CSS JS dashboard]
+    B -->|POST JSON| C[Flask API]
+    C --> D[Transformers pipeline]
+    D --> E[DistilRoBERTa / PyTorch]
+    E --> D --> C -->|Seven scores| B
 ```
 
-## Run the application
+## Technology stack
+
+Python · Flask · PyTorch · Hugging Face Transformers · DistilRoBERTa · JavaScript · HTML · CSS · unittest
+
+Model: [j-hartmann/emotion-english-distilroberta-base](https://huggingface.co/j-hartmann/emotion-english-distilroberta-base).
+
+## Run locally
+
+Use a supported Python installation with PyTorch compatibility (Python 3.10+ recommended for new installations).
 
 ```bash
 python3 -m venv .venv
@@ -35,24 +38,20 @@ python -m pip install -r requirements.txt
 python server.py
 ```
 
-Open `http://localhost:5000`. The existing `templates/` and `static/` directories are required.
+Open http://127.0.0.1:5001. The first analysis may take longer while model files download and load. On subsequent requests the classifier is cached in memory. Inference uses CPU for portability.
 
-**Environment requirement:** The Watson NLP endpoint is provided by the Skills Network lab. It may not be reachable outside that environment. Running the application elsewhere requires an accessible compatible inference endpoint and any required authentication. No public live deployment is included.
-
-## Testing
+## Tests
 
 ```bash
-python -m unittest test_emotion_detection
-python -m pip install pylint
-python -m pylint server.py
+python -m unittest test_emotion_detection -v
 ```
 
-The original lab run passed all five unit tests and achieved a Pylint score of 10/10 for `server.py`. The tests make real API calls and need access to the inference service.
+These offline unit tests check validation, score handling and model label handling with mocked outputs; they do not measure prediction accuracy. To check real inference, submit customer feedback in the dashboard.
 
 ## Limitations
 
-The model estimates emotions from text; it cannot determine a person's actual emotional state. The original implementation handles HTTP 400 but does not yet handle all network or API failures.
+The model estimates emotional signals in English text; sarcasm, domain-specific language and mixed emotions can produce inaccurate scores. Scores are not calibrated measures of actual human feelings. Long inputs may be truncated to model limits. Marketing suggestions are fixed rules based on the top label, not generated business recommendations. This single-comment prototype is not a production analytics system or a trained-on-customer-data model.
 
 ## Acknowledgments
 
-Developed as a guided learning project using the [IBM Skills Network starter repository](https://github.com/ibm-developer-skills-network/oaqjp-final-project-emb-ai). Original starter files and license are retained.
+Extended from the IBM Skills Network [guided emotion detection starter project](https://github.com/ibm-developer-skills-network/oaqjp-final-project-emb-ai) with AI-assisted implementation of a local transformer backend and a custom marketing-focused interface. Original repository history and license are retained. The pretrained model is credited to its publisher; see its model card for terms and training details.

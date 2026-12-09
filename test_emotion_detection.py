@@ -1,29 +1,31 @@
+"""Offline unit tests with mocked model outputs; no AI accuracy claim."""
 import unittest
-from EmotionDetection import emotion_detector
+from unittest.mock import patch
+from EmotionDetection.emotion_detection import emotion_detector, EMOTIONS
 
 
-class TestEmotionDetector(unittest.TestCase):
+class EmotionTests(unittest.TestCase):
+    def test_blank(self):
+        with self.assertRaises(ValueError):
+            emotion_detector('  ')
 
-    def test_joy(self):
-        self.assertEqual(
-            emotion_detector("I am glad this happened")["dominant_emotion"], "joy")
+    @patch('EmotionDetection.emotion_detection.get_classifier')
+    def test_scores(self, classifier):
+        classifier.return_value.return_value = [
+            {'label': label, 'score': .7 if label == 'joy' else .05}
+            for label in EMOTIONS
+        ]
+        result = emotion_detector('Great product')
+        self.assertEqual(result['dominant_emotion'], 'joy')
+        self.assertEqual(set(result) - {'dominant_emotion'}, set(EMOTIONS))
+        classifier.return_value.assert_called_once_with('Great product', top_k=None, truncation=True)
 
-    def test_anger(self):
-        self.assertEqual(
-            emotion_detector("I am really mad about this")["dominant_emotion"], "anger")
-
-    def test_disgust(self):
-        self.assertEqual(
-            emotion_detector("I feel disgusted just hearing about this")["dominant_emotion"], "disgust")
-
-    def test_sadness(self):
-        self.assertEqual(
-            emotion_detector("I am so sad about this")["dominant_emotion"], "sadness")
-
-    def test_fear(self):
-        self.assertEqual(
-            emotion_detector("I am really afraid that this will happen")["dominant_emotion"], "fear")
+    @patch('EmotionDetection.emotion_detection.get_classifier')
+    def test_unexpected_labels(self, classifier):
+        classifier.return_value.return_value = [{'label': 'unknown', 'score': 1.0}]
+        with self.assertRaises(RuntimeError):
+            emotion_detector('Example')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     unittest.main()
